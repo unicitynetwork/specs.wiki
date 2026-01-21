@@ -20,10 +20,10 @@ Name Tag Tokens have specific token type ID. See https://github.com/unicitynetwo
 Token ID is derived deterministically from a common prefix, namespace separator, and desired name. For example:
 
 ```
-    TokenID := H('UNICITY_NAME' || namespace || name)
+    TokenID := H('UNICITY_NAME/' || namespace || '/' || name)
 ```
 
-where `H()` is a cryptographic hash function. The TokenID is used for minting the new token as usual.
+where `H()` is a cryptographic hash function and `||` is concatenation. Namespace levels are separated by the forward slash symbol (`/`). No name is allowed to contain `/`. The names are UFT-8 encoded in NFC normal form. The TokenID is used for minting the new token as usual.
 
 After minting, or before requesting an incoming transaction, the Name Tag Token is pushed to application specific directory<sup>[2](#footnote2)</sup>.
 
