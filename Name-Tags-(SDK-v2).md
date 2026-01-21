@@ -23,7 +23,7 @@ Token ID is derived deterministically from a common prefix, namespace separator,
     TokenID := H('UNICITY_NAME/' || namespace || '/' || name)
 ```
 
-where `H()` is a cryptographic hash function and `||` is concatenation. Namespace levels are separated by the forward slash symbol (`/`). No name is allowed to contain `/`. The names are UFT-8 encoded in NFC normal form. The TokenID is used for minting the new token as usual.
+where `H()` is a cryptographic hash function and `||` is concatenation. Namespace levels are separated by the forward slash symbol (`/`). No name is allowed to contain `/`. The names are UFT-8 encoded in NFC normal form. Before hashing and searching, unicode case folding is applied, making the names functionally case insensitive, but retaining their user-provided case styling for displaying purposes. The TokenID is used for minting the new token as usual.
 
 After minting, or before requesting an incoming transaction, the Name Tag Token is pushed to application specific directory<sup>[2](#footnote2)</sup>.
 
@@ -43,6 +43,6 @@ Not specific to Name Tag usage
 
 ---
 
-<a name="footnote1">1</a>: Paper (in progress): https://www.overleaf.com/project/696e24106ca11d2686dcf802 , this covers full token lifecycle, revocation, privacy, hoarding prevention etc.
+<a name="footnote1">1</a>: Paper (in progress, not yet public, contributions welcome): https://www.overleaf.com/project/696e24106ca11d2686dcf802 , this covers full token lifecycle, revocation, privacy, hoarding prevention etc.
 
 <a name="footnote2">2</a>: e.g., https://github.com/unicitynetwork/sphere/blob/e5752c729da973759cc395c87c60ab168d49a297/src/components/wallet/L3/services/NametagService.ts#L98
