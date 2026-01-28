@@ -36,6 +36,7 @@ Let's assume that entire balance for a key (with specific vesting date) must be 
 
 Verification has extra rule; triggered by the content of mint justification field. Token type ID requires looking at this flag of the field by verifiers.
 
+Note that anyone can send the mint request to US, therefore the result of mint tx must be computable from deterministic input (example below).
 
 ### Vested PoW tokens
 
@@ -79,7 +80,7 @@ There must be a way to specify the sum to implement future halvings (or whatever
 |-------|------|------|-------------|
 | nVersion | 4 | int32_t | Block version |
 | hashPrevBlock | 32 | uint256 | Previous block hash |
-| merkleRoot | 32 | uint256 | Merkle root for authenticated data |
+| payloadRoot | 32 | uint256 | Merkle root of block payload |
 | nTime | 4 | uint32_t | Timestamp |
 | nBits | 4 | uint32_t | Difficulty target |
 | nNonce | 4 | uint32_t | Nonce |
@@ -135,3 +136,38 @@ Then, let's assume that the genesis block contains input data like this (there m
 and this must be stored as a merkle tree so that we can generate compact proofs of inclusion for every record.
 
 Let's assume that pre-TGE PoW chain token owners can export their private keys from whatever wallets they were using and generate L3 wallet with the same private key and then import assets from this genesis block and use them. Alternative would be forcing them to make final transfer transactions to a new L3 wallet. But PoW is crippled after TGE, so they need to do it before.
+
+### Minting of pre-TGE PoW block reward money
+
+There is large genesis block, out of it we get tuples:
+```
+(vesting date, pow-address, balance) -> hash-chain -> genesis-root
+// we can encode (vesting-date, pk) as a locking script/predicate
+// and 'mint reason' field contains this record
+```
+
+Mint (notation from the paper: token type id not shown, also mint reason is stored in aux'):
+```
+id <- deterministic-function(public-data)   // or straight from the record from the genesis block
+aux' = reason
+h_st <- H(id, "MINT_SUFFIX")
+D = (pk', id, aux')  // this one could be verbatim the field from the genesis block:
+                     // pk' is the locking script, id is unique, aux' is the hash chain to root
+h_tx <- H(D)
+h_T  <- H(h_st, h_tx)
+σ    <- Sig_sk_mint(h_T)
+
+π <- US(pk_mint, h_st, h_tx, σ)
+     R[H(pk_mint, h_st)]  <- h_tx
+
+tx = ((h_st, D), σ, h_tx, d, π)
+```
+
+First tx: as usual, signature must verify using `pk'`
+```
+x <$- rnd()
+D' = (pk'', x, aux'')
+h_st' <- H(h_st, id)  // in general: h_st <- H(h_st^prev, x^prev)
+...
+σ    <- Sig_sk'(h_T)
+```
