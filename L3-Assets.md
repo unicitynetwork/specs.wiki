@@ -160,7 +160,7 @@ h_T  <- H(h_st, h_tx)
 π <- US(pk_mint, h_st, h_tx, σ)
      R[H(pk_mint, h_st)]  <- h_tx
 
-tx = ((h_st, D), σ, h_tx, d, π)
+tx = ((h_st, D), σ, h_tx, π)
 ```
 
 First tx: as usual, signature must verify using `pk'`
@@ -169,5 +169,8 @@ x <$- rnd()
 D' = (pk'', x, aux'')
 h_st' <- H(h_st, id)  // in general: h_st <- H(h_st^prev, x^prev)
 ...
-σ    <- Sig_sk'(h_T)
+σ'    <- Sig_sk'(h_T')
 ```
+
+Optimization: 
+Get rid of the mint tx, one signature less to store, smaller tokens. We just use the record certified by genesis block as token genesis tx.
