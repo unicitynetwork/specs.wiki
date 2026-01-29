@@ -40,7 +40,7 @@ Note that anyone can send the mint request to US, therefore the result of mint t
 
 ### Vested PoW tokens
 
-Public key + balance + vesting date field + hash chain to hard-coded genesis block hash.
+Public key + balance + vesting date field + hash chain to hard-coded genesis block hash. (!!!VR: vesting date should be the same for all ALPHA coins. Also note, we actually should have 4 fixed vesting dates, thus for each pubkey we may have 5 leafs. The details remain to be clarified)
 
 It is required to use a specific recipient address predicate which is not valid before the vesting. Then US verifies the datum of first tx. It is even possible to give the entire 1st tx predicate as entry in genesis block.
 
@@ -57,9 +57,9 @@ This is enough for the Maximalist verifier.
 For verification based on UTB there are options:
 1.  Finality Gadget: BFT validators periodically sign final PoW blocks. They do so after verification that this is the main (heaviest) chain and there are enough mined blocks afterwards to consider it really final. 
 We add PoW blockchain headers from the block header with reward until the next header certified as final by BFT validators. Also, the certificate from BFT must be included.
-Open question: where to store the finality certificates (of the "gadget") and how to distribute. If we already have prunable PoW blockchain then why not to include there.
+Open question: where to store the finality certificates (of the "gadget") and how to distribute. If we already have prunable PoW blockchain then why not to include there. (!!!VR: Agree. A MAX user should be able to validate the chain he/she loads. Keeps certs in blocks. We will have to compromise on block size)
 
-2. External trusted certifier (implemented as distributed machine under BFT), that is, EVM. Pattern is typical to usual bridging.
+2. External trusted certifier (implemented as distributed machine under BFT), that is, EVM. Pattern is typical to usual bridging. (Not preferable. Seems more complex and dependence on extra components)
    - Friendly outsiders feed PoW block headers to the EVM as txs; 
    - the target is (system) contract which validates PoW blocks. If there are forks then rolls back etc.
    - There is another contract which certifies block rewards (input tx is sent by the lucky miner)
@@ -68,7 +68,7 @@ Open question: where to store the finality certificates (of the "gadget") and ho
 The content of mint reason field is tx with execution proof from an 'enshrined' EVM instance and BFT cert of the EVM block.
 
 
-There must be a way to specify the sum to implement future halvings (or whatever tokenomics). Not with the granularity of single block.
+There must be a way to specify the sum to implement future halvings (or whatever tokenomics). Not with the granularity of single block. (!!!VR: part of SDK)
 
 
 ## Formats
@@ -139,7 +139,7 @@ Let's assume that pre-TGE PoW chain token owners can export their private keys f
 
 ### Minting of pre-TGE PoW block reward money
 
-There is large genesis block, out of it we get tuples:
+There is large genesis block, out of it we get tuples: (!!!VR: this large balance distribution hash tree could be a segregated data structure whose merkle root is included into the genesis block. The tree itself to be served separately from an unspecified place, for instance from IPFS or some website)
 ```
 (vesting date, pow-address, balance) -> hash-chain -> genesis-root
 // we can encode (vesting-date, pk) as a locking script/predicate
