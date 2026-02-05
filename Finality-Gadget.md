@@ -5,7 +5,7 @@
 ### Process
 
 Each BFT node runs a local/trusted PoW node. Has direct access to it.
-1. BFT node thinks it is time to generate a PoW checkpoint (assumption: not every PoW block has to be checkpointed)
+1. BFT node thinks it is time to generate a PoW finality certificate (assumption: not every PoW block has to be certified)
 2. Moves back some blocks from PoW head until stable enough block
 3. includes the block's hash in BFT block proposal, and block number as justification
 4. other nodes agree/disagree
@@ -13,8 +13,8 @@ Each BFT node runs a local/trusted PoW node. Has direct access to it.
 
 ### Implementation 1:
 
-BFT nodes have persistent storage, managed like a blockchain (just like UTB). Checkpoints are stored there.
-  - Option 1. BFT nodes store entire PoW chain, serve it up to the point where gadget cert is available. BC is served WITH cert. Internally, there can be forest of forks.
+BFT nodes have persistent storage, managed like a blockchain (just like UTB). Finality Gadget certificates are stored there.
+  - Option 1. BFT nodes store entire PoW chain, serve it up to the point where gadget certificate is available. BC is served WITH cert. Internally, there can be forest of forks.
   Anyone wanting to spend block rewards must get a chain from block reward to nearest gadget cert from there.
   - Option 2. Just gadget UCs stored there (skipping not certified PoW blocks)
   - Option 3. Certify all PoW block headers
